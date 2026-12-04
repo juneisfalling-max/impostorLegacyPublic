@@ -1,0 +1,43 @@
+name: Build Mac (Apple Silicon)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/mac.yml'
+
+jobs:
+  buildMacArm:
+    runs-on: macos-15
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: krdlab/setup-haxe@master
+        with:
+          haxe-version: 4.3.7
+
+      - name: Install libraries
+        run: |
+          haxelib setup ~/haxelib
+          haxelib install hxcpp > /dev/null --quiet
+          haxelib install hxpkg
+          haxelib run hxpkg install
+
+      - name: Compile
+        run: |
+          haxelib run lime build mac -arm64 -D HXCPP_ARM64
+
+      - name: Zip app (keeps permissions and symlinks)
+        run: |
+          cd export/release/macos/bin
+          ls -la
+          ditto -c -k --keepParent *.app ../../../../ImpostorLegacy-mac-arm64.zip
+
+      - name: Publish Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ImpostorLegacy-mac-arm64
+          path: ImpostorLegacy-mac-arm64.zip
+          compression-level: 0
