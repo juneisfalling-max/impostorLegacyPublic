@@ -53,6 +53,9 @@ jobs:
           cp ~/gitlibs/lime/ndll/MacArm64/lime.ndll ~/gitlibs/lime/ndll/Mac64/
 
       - name: Compile game
+        timeout-minutes: 120
+        env:
+          HXCPP_COMPILE_THREADS: 4
         run: |
           # hxpkg made a project-local .haxelib; point it at the source-built libs
           haxelib dev lime ~/gitlibs/lime
