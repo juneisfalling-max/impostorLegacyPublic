@@ -29,8 +29,9 @@ jobs:
       - name: Install hxcpp (FunkinCrew fork) from git
         run: |
           rm -rf ~/gitlibs/hxcpp
-          git clone https://github.com/FunkinCrew/hxcpp ~/gitlibs/hxcpp
-          git -C ~/gitlibs/hxcpp checkout bfe01edc20cdc54fe7f54f1f2124b8959646144c
+          mkdir -p ~/gitlibs/hxcpp && cd ~/gitlibs/hxcpp && git init -q
+          git fetch --depth 1 https://github.com/FunkinCrew/hxcpp bfe01edc20cdc54fe7f54f1f2124b8959646144c
+          git checkout -q FETCH_HEAD && cd ~
           haxelib dev hxcpp ~/gitlibs/hxcpp
           cd ~/gitlibs/hxcpp/tools/run && haxe compile.hxml
           cd ~/gitlibs/hxcpp/tools/hxcpp && haxe compile.hxml
@@ -39,8 +40,10 @@ jobs:
       - name: Install Lime (FunkinCrew fork) from git and compile it
         run: |
           rm -rf ~/gitlibs/lime
-          git clone https://github.com/FunkinCrew/lime ~/gitlibs/lime
-          git -C ~/gitlibs/lime checkout 6421de16b9dfa4fb55c19f12db65d392a57585c8
+          mkdir -p ~/gitlibs/lime && cd ~/gitlibs/lime && git init -q
+          git remote add origin https://github.com/FunkinCrew/lime
+          git fetch --depth 1 origin 6421de16b9dfa4fb55c19f12db65d392a57585c8
+          git checkout -q FETCH_HEAD && cd ~
           git -C ~/gitlibs/lime submodule update --init --recursive --depth 1
           haxelib dev lime ~/gitlibs/lime
           haxelib run lime rebuild mac -arm64 -release -nocolor
