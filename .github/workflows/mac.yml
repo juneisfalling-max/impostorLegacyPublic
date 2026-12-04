@@ -49,10 +49,17 @@ jobs:
           haxelib run lime rebuild mac -arm64 -release -nocolor
           haxelib run lime rebuild mac -arm64 -release -static -nocolor || echo "static rebuild failed (may be fine)"
           ls -la ~/gitlibs/lime/ndll/MacArm64
+          mkdir -p ~/gitlibs/lime/ndll/Mac64
+          cp ~/gitlibs/lime/ndll/MacArm64/lime.ndll ~/gitlibs/lime/ndll/Mac64/
 
       - name: Compile game
         run: |
+          # hxpkg made a project-local .haxelib; point it at the source-built libs
+          haxelib dev lime ~/gitlibs/lime
+          haxelib dev hxcpp ~/gitlibs/hxcpp
           haxelib list
+          haxelib libpath lime
+          haxelib libpath hxcpp
           haxelib run lime build mac -arm64 -D HXCPP_ARM64
 
       - name: Zip app (keeps permissions and symlinks)
