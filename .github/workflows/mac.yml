@@ -18,15 +18,38 @@ jobs:
         with:
           haxe-version: 4.3.7
 
-      - name: Install libraries
+      - name: Install libraries (hxpkg)
         run: |
           haxelib setup ~/haxelib
-          haxelib install hxcpp > /dev/null --quiet
           haxelib install hxpkg
-          haxelib run hxpkg install
+          haxelib run hxpkg install || true
+          haxelib install format
+          haxelib install hxp
 
-      - name: Compile
+      - name: Install hxcpp (FunkinCrew fork) from git
         run: |
+          rm -rf ~/gitlibs/hxcpp
+          git clone https://github.com/FunkinCrew/hxcpp ~/gitlibs/hxcpp
+          git -C ~/gitlibs/hxcpp checkout bfe01edc20cdc54fe7f54f1f2124b8959646144c
+          haxelib dev hxcpp ~/gitlibs/hxcpp
+          cd ~/gitlibs/hxcpp/tools/run && haxe compile.hxml
+          cd ~/gitlibs/hxcpp/tools/hxcpp && haxe compile.hxml
+          haxelib libpath hxcpp
+
+      - name: Install Lime (FunkinCrew fork) from git and compile it
+        run: |
+          rm -rf ~/gitlibs/lime
+          git clone https://github.com/FunkinCrew/lime ~/gitlibs/lime
+          git -C ~/gitlibs/lime checkout 6421de16b9dfa4fb55c19f12db65d392a57585c8
+          git -C ~/gitlibs/lime submodule update --init --recursive --depth 1
+          haxelib dev lime ~/gitlibs/lime
+          haxelib run lime rebuild mac -arm64 -release -nocolor
+          haxelib run lime rebuild mac -arm64 -release -static -nocolor || echo "static rebuild failed (may be fine)"
+          ls -la ~/gitlibs/lime/ndll/MacArm64
+
+      - name: Compile game
+        run: |
+          haxelib list
           haxelib run lime build mac -arm64 -D HXCPP_ARM64
 
       - name: Zip app (keeps permissions and symlinks)
